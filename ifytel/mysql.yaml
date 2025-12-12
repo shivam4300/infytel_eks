@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-db-deployment
+  namespace: infytel
+  labels:
+    app: db-tier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db-tier
+  template:
+    metadata:
+      labels:
+        app: db-tier
+    spec:
+      containers:
+        - name: mysql-container
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/mysql:shivam"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+          volumeMounts:
+            - name: infytel-mysql-volume
+              mountPath: /var/lib/mysql
+              readOnly: false
+      volumes:
+        - name: infytel-mysql-volume
+          hostPath:
+            path: /var/lib/mysql
+            type: DirectoryOrCreate
+
+---
+#service for kubernetes mysql pod
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-service
+  namespace: infytel
+  labels:
+    app: db-tier
+spec:
+  type: ClusterIP
+  selector:
+    app: db-tier
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306

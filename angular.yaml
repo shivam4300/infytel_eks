@@ -1,0 +1,40 @@
+
+# file: 05-angular.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcart-angular
+  namespace: mcart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcart-angular
+  template:
+    metadata:
+      labels:
+        app: mcart-angular
+    spec:
+      containers:
+        - name: mcart-angular
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/angular"
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL
+              value: "https://ytrs8woemf.execute-api.ap-south-1.amazonaws.com/test"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcart-angular-svc
+  namespace: mcart
+spec:
+  type: NodePort
+  selector:
+    app: mcart-angular
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30004

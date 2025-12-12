@@ -1,0 +1,42 @@
+
+# file: 04-shopping.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopping
+  namespace: mcart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shopping
+  template:
+    metadata:
+      labels:
+        app: shopping
+    spec:
+      containers:
+        - name: shopping
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/shoppingms:latest"
+          ports:
+            - containerPort: 3002
+          env:
+            - name: MONGO_URL
+              value: "mongodb://mongo.mcart.svc.cluster.local:27017/mcartdb"
+            - name: NODE_ENV
+              value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shopping-svc
+  namespace: mcart
+spec:
+  type: NodePort
+  selector:
+    app: shopping
+  ports:
+    - name: http
+      port: 3002
+      targetPort: 3002
+      nodePort: 30013

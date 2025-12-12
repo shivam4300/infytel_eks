@@ -1,0 +1,42 @@
+
+# file: 02-users.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users
+  namespace: mcart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: users
+  template:
+    metadata:
+      labels:
+        app: users
+    spec:
+      containers:
+        - name: users
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/users-ms:latest"
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MONGO_URL
+              value: "mongodb://mongo.mcart.svc.cluster.local:27017/mcartdb"
+            - name: NODE_ENV
+              value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users-svc
+  namespace: mcart
+spec:
+  type: NodePort
+  selector:
+    app: users
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      nodePort: 30011

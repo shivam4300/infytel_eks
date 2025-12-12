@@ -1,0 +1,53 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-deployment
+  namespace: infytel
+  labels:
+    app: config-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-server
+  template:
+    metadata:
+      labels:
+        app: config-server
+    spec:
+      containers:
+        - name: config-container
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/config-mg:shivam"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 1111
+          env:
+            - name: HOSTNAME_CON
+              valueFrom:
+                secretKeyRef:
+                  name: config-secret
+                  key: HOSTNAME_CON
+
+            - name: HOSTNAME_IFT
+              valueFrom:
+                secretKeyRef:
+                  name: config-secret
+                  key: HOSTNAME_IFT
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-cp-service
+  namespace: infytel
+  labels:
+    app: config-server
+spec:
+  type: ClusterIP
+  selector:
+    app: config-server
+  ports:
+    - port: 1111
+      targetPort: 1111
+

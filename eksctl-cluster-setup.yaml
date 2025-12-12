@@ -1,0 +1,68 @@
+
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: mcart-cluster
+  region: ap-south-1
+  version: "1.33"   # Change to a supported version if this fails
+
+iam:
+  withOIDC: true
+
+vpc:
+  # Use your existing VPC
+  id: "vpc-0822547064dbf9522"
+
+  # Control the API endpoint accessibility (common when nodes are private)
+  clusterEndpoints:
+    publicAccess: true     # you can reach the API from the internet
+    privateAccess: false   # set true if you also need private endpoint in VPC
+
+  # Declare exactly two subnets (update the IDs). Choose ONE of the blocks below.
+  # If your subnets are PRIVATE subnets (no direct IGW route; egress via NAT Gateway),
+  # use this 'private' block:
+  subnets:
+    public:
+      ap-south-1a:
+        id: "subnet-0485e7252ad156f3a"
+      ap-south-1b:
+        id: "subnet-0ea619126c1cc8be9"
+
+  # If your subnets are PUBLIC subnets (route to Internet Gateway),
+  # instead use this 'public' block and remove/disable the 'private' block above:
+  # subnets:
+  #   public:
+  #     ap-south-1a:
+  #       id: "<SUBNET-ID-AP-SOUTH-1A>"
+  #     ap-south-1b:
+  #       id: "<SUBNET-ID-AP-SOUTH-1B>"
+
+managedNodeGroups:
+  - name: mcart-ng
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 1
+    maxSize: 4
+    volumeSize: 20
+    amiFamily: Ubuntu2404
+
+    # If your subnets are PRIVATE, keep this true to avoid public IPs on nodes.
+    # Nodes will need NAT Gateway for egress (e.g., to pull ECR images).
+#    privateNetworking: true
+    labels:
+      role: worker
+    tags:
+      project: mcart
+
+    ssh:
+      enableSsm: true   # SSM-enabled AMI required; great for troubleshooting
+      allow: true
+      publickeyName: eks-cluster-key 	
+    iam:
+      withAddonPolicies:
+        imageBuilder: true
+        autoScaler: true
+        ebs: true
+        cloudWatch: true
+

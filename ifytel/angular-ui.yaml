@@ -1,0 +1,58 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angular-ui-deployment
+  namespace: infytel
+  labels:
+    app: angular-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: angular-server
+  template:
+    metadata:
+      labels:
+        app: angular-server
+    spec:
+      containers:
+        - name: angular-ui-container
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/infytel-angular-ui:shivam-angular-ui"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL
+              value: "http://k8s-infytel-infytela-1254015351-711682527.ap-south-1.elb.amazonaws.com"
+              # If you have a stage (e.g., /prod), include it:
+#              value: "http://k8s-infytel-infytela-1254015351-711682527.ap-south-1.elb.amazonaws.com/"
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: nginx.conf
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: angular-nginx-conf
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: angular-np-service
+  namespace: infytel
+  labels:
+    app: angular-server
+spec:
+#  type: NodePort
+  type: ClusterIP
+  selector:
+    app: angular-server
+  ports:
+    - name: http
+      port: 4200        # Service port (as required)
+      targetPort: 80  # Angular UI container port
+#      nodePort: 30015
+#      protocol: TCP
+

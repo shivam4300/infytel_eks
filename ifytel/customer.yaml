@@ -1,0 +1,49 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-ms-deployment
+  namespace: infytel
+  labels:
+    app: customer-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: customer-server
+  template:
+    metadata:
+      labels:
+        app: customer-server
+    spec:
+      containers:
+        - name: customer-ms-container
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/customer:shivam-customer"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8200
+          env:
+            - name: HOSTNAME_CON
+              value: "config-cp-service"
+            - name: HOSTNAME_PLAN
+#              value: "http://13.235.24.142:30016"  # or "15.207.117.22:30090"
+              value: "http://plan-ms-service.infytel.svc.cluster.local:8400" 
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-ms-service
+  namespace: infytel
+  labels:
+    app: customer-server
+spec:
+#  type: NodePort
+  type: ClusterIP
+  selector:
+    app: customer-server
+  ports:
+    - name: http
+      port: 8200          # Service port
+      targetPort: 8200    # Must match containerPort above
+#      nodePort: 30013     # As per your route config

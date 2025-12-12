@@ -1,0 +1,47 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plan-ms-deployment
+  namespace: infytel
+  labels:
+    app: plan-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: plan-server
+  template:
+    metadata:
+      labels:
+        app: plan-server
+    spec:
+      containers:
+        - name: plan-ms-container
+          image: "701490494761.dkr.ecr.ap-south-1.amazonaws.com/plan-repo:shivam"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080            # ← change if your Plan MS uses a different port
+          env:
+            - name: HOSTNAME_CON
+              value: "config-cp-service"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: plan-ms-service
+  namespace: infytel
+  labels:
+    app: plan-server
+spec:
+  type: NodePort
+  selector:
+    app: plan-server
+  ports:
+    - name: http
+      port: 8080          # e.g., 8080
+      targetPort: 8080    # containerPort in Plan Deployment
+      nodePort: 30016            # choose a free port in 30000–32767
+

@@ -1,0 +1,87 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: infytel-alb
+  namespace: infytel
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angular-np-service   # Must match your Service name
+                port:
+                  number: 4200             # Must match Service por
+
+
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: infytel-alb
+  namespace: infytel
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    # Listener ports; add HTTPS when you have an ACM cert:
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    # Optional: set health checks (per target group default is "/")
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+spec:
+  rules:
+    - http:
+        paths:
+          # Angular UI on root
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angular-np-service
+                port:
+                  number: 4200
+
+          # Customers microservice
+          - path: /customers
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-ms-service
+                port:
+                  number: 8200
+
+          # Plans microservice
+          - path: /plans
+            pathType: Prefix
+            backend:
+              service:
+                name: plan-ms-service
+                port:
+                  number: 8400
+
+          # OPTIONAL: Config server (if you want to expose)
+          - path: /config
+            pathType: Prefix
+            backend:
+              service:
+                name: config-cp-service
+                port:
+                  number: 1111
+
+          # OPTIONAL/CAUTION: Eureka — typically internal-only
+          - path: /eureka
+            pathType: Prefix
+            backend:
+              service:
+                name: eureka-cp-service
+                port:
+                  number: 2222
